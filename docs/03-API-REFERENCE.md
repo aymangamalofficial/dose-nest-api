@@ -35,7 +35,14 @@ Missing/invalid keys return `401 Unauthorized`. Valid keys calling an endpoint o
 
 ---
 
-## Health Endpoint
+## Public Web Documentation & Health Endpoints
+
+### `GET /`, `GET /docs`, `GET /docs/{slug}`
+- **Purpose:** Serves the live HTML documentation portal (`README.md` and `docs/*.md`, including Mermaid diagrams).
+- **Auth:** Public (no API key required).
+- **Path Parameters:** `slug` (e.g. `01-PROJECT-OVERVIEW`, `02-DATABASE-SCHEMA`, `03-API-REFERENCE`, ..., `10-AI-HANDOFF`).
+- **Success (`200`):** `text/html; charset=utf-8` rendered documentation page.
+- **Errors:** `404` JSON if `slug` is not in the documentation whitelist.
 
 ### `GET /api/health`
 - **Purpose:** Verify API availability and configured timezone.

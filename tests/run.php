@@ -576,4 +576,29 @@ $runner->test('Command retry exhaustion marks command failed and assignment/sche
     Time::setTestNow(null);
 });
 
+// 10. Live HTML Documentation Portal routes
+$runner->test('Documentation portal serves README and docs pages safely while blocking invalid slugs', static function (TestRunner $t) use ($createFreshApp, $dispatch): void {
+    $app = $createFreshApp()['app'];
+
+    $home = $dispatch($app, 'GET', '/');
+    $t->assertSame(200, $home->statusCode);
+    $t->assertSame('text/html; charset=utf-8', $home->contentType);
+    $t->assertTrue(str_contains((string) $home->rawBody, 'Dose Nest API'));
+
+    $docsIndex = $dispatch($app, 'GET', '/docs');
+    $t->assertSame(200, $docsIndex->statusCode);
+    $t->assertSame('text/html; charset=utf-8', $docsIndex->contentType);
+
+    $schemaDoc = $dispatch($app, 'GET', '/docs/02-DATABASE-SCHEMA');
+    $t->assertSame(200, $schemaDoc->statusCode);
+    $t->assertTrue(str_contains((string) $schemaDoc->rawBody, 'erDiagram'));
+    $t->assertTrue(str_contains((string) $schemaDoc->rawBody, 'class="mermaid"'));
+
+    $missing = $dispatch($app, 'GET', '/docs/does-not-exist');
+    $t->assertSame(404, $missing->statusCode);
+
+    $traversal = $dispatch($app, 'GET', '/docs/..%2F.env');
+    $t->assertSame(404, $traversal->statusCode);
+});
+
 exit($runner->summary());

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DoseNest\Support;
 
 /**
- * Consistent JSON HTTP response builder and sender.
+ * Consistent HTTP response builder and sender (JSON by default, HTML when requested).
  */
 final class Response
 {
@@ -16,7 +16,9 @@ final class Response
     public function __construct(
         public readonly int $statusCode,
         public readonly array $payload,
-        public readonly array $headers = []
+        public readonly array $headers = [],
+        public readonly ?string $rawBody = null,
+        public readonly string $contentType = 'application/json; charset=utf-8'
     ) {
     }
 
@@ -59,17 +61,32 @@ final class Response
     }
 
     /**
-     * Emit HTTP status, headers, and JSON body to SAPI output.
+     * Build an HTML response (used by the web documentation portal).
+     *
+     * @param array<string, string> $headers
+     */
+    public static function html(string $html, int $statusCode = 200, array $headers = []): self
+    {
+        return new self($statusCode, [], $headers, $html, 'text/html; charset=utf-8');
+    }
+
+    /**
+     * Emit HTTP status, headers, and body to SAPI output.
      */
     public function send(): void
     {
         http_response_code($this->statusCode);
-        header('Content-Type: application/json; charset=utf-8');
+        header("Content-Type: {$this->contentType}");
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: no-store');
 
         foreach ($this->headers as $name => $value) {
             header("{$name}: {$value}");
+        }
+
+        if ($this->rawBody !== null) {
+            echo $this->rawBody;
+            return;
         }
 
         echo json_encode($this->payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

@@ -13,6 +13,7 @@ use DoseNest\Controllers\MedicationController;
 use DoseNest\Controllers\ScheduleController;
 use DoseNest\Database\Connection;
 use DoseNest\Database\Migrator;
+use DoseNest\Docs\DocsRenderer;
 use DoseNest\Router\Router;
 use DoseNest\Services\AssignmentService;
 use DoseNest\Services\BoxService;
@@ -99,6 +100,14 @@ final class App
         $scheduleController = new ScheduleController($scheduleService);
         $doseLogController = new DoseLogController($doseLogService);
         $deviceController = new DeviceController($deviceService);
+
+        // Public documentation portal (HTML)
+        $docsRenderer = new DocsRenderer((string) $this->config['base_dir']);
+        $this->router->add('GET', '/', null, static fn (): Response => $docsRenderer->render('readme'));
+        $this->router->add('GET', '/docs', null, static fn (): Response => $docsRenderer->render('readme'));
+        $this->router->add('GET', '/docs/{slug}', null, static function (Request $req, array $params) use ($docsRenderer): Response {
+            return $docsRenderer->render((string) ($params['slug'] ?? ''));
+        });
 
         // Public health check
         $this->router->add('GET', '/api/health', null, static function () use ($timezone): Response {

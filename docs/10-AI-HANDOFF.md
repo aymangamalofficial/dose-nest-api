@@ -26,7 +26,7 @@ Defined in [schema.sql](file:///c:/xampp/htdocs/Dose%20Nest%20API/database/schem
 - `device_status` (single row `id = 1`).
 
 ## 5. Existing API Endpoints
-- Public: `GET /api/health`
+- Public: `GET /`, `GET /docs`, `GET /docs/{slug}` (HTML docs portal), `GET /api/health`
 - App (`APP_API_KEY`):
   - `GET /api/boxes`, `GET /api/boxes/{id}`
   - `GET|POST /api/medications`, `GET|PUT|DELETE /api/medications/{id}`
