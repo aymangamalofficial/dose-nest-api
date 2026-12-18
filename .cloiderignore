@@ -1,0 +1,11 @@
+.git/
+.cloider/
+.env
+.env.*
+database/*.sqlite*
+database/*.db*
+storage/logs/*.log
+storage/ratelimit/
+tests/
+tmp/
+temp/
