@@ -1,0 +1,33 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# SQLite databases (keep schema/seed scripts, exclude live data)
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+database/*.sqlite*
+database/*.db*
+
+# Logs and temporary files
+storage/logs/*.log
+storage/ratelimit/
+*.log
+tmp/
+temp/
+*.tmp
+
+# Composer / third-party dependencies (not used by default)
+vendor/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
